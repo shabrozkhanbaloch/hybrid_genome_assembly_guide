@@ -34,21 +34,31 @@ bash "$SCRIPTS_DIR/01_setup_raw_reads.sh" "$DATA_DIR"
 # =====================================================
 # [2] QC before processing
 # =====================================================
-if compgen -G "$RESULTS_DIR/processed_reads/short_reads/*fastq.gz" > /dev/null; then
+# Resume check must look at this step's OWN output (qc_before/), not at
+# the output of step 3. The previous condition was inverted: it re-ran
+# pre-processing QC only once processed reads already existed, and
+# skipped it on a clean project where it had never run.
+# MultiQC is the last thing step 2 writes, so it is the safest marker.
+if compgen -G "$RESULTS_DIR/qc_before/short_reads/multiqc/multiqc_report.html" > /dev/null; then
+  echo "[2/10] QC before processing already done — skipping"
+else
   echo "[2/10] QC before processing..."
   bash "$SCRIPTS_DIR/02_qc_reads_before_processing.sh" "$DATA_DIR" "$RESULTS_DIR"
-else
-  echo "[2/10] QC before processing already done — skipping"
 fi
 
 # =====================================================
 # [3] Read processing
 # =====================================================
-if compgen -G "$RESULTS_DIR/processed_reads/short_reads/*_1.fastq.gz" > /dev/null; then
+# Step 3 is only complete once fastp, Filtlong AND Canu have all run.
+# Checking the short reads alone would skip the step after a Canu
+# failure, and step 4 would then silently assemble uncorrected reads.
+if compgen -G "$RESULTS_DIR/processed_reads/short_reads/*_1.fastq.gz" > /dev/null && \
+   compgen -G "$RESULTS_DIR/processed_reads/long_reads/*_long_corrected.fast?.gz" > /dev/null; then
   echo "[3/10] Read processing already done — skipping"
 else
-  echo "[3/10] Processing reads..."
-  bash "$SCRIPTS_DIR/03_process_reads.sh" "$DATA_DIR" "$RESULTS_DIR"
+  echo "[3/10] Processing reads (fastp → Filtlong → Canu)..."
+  GENOME_SIZE="${GENOME_SIZE:-5m}" \
+    bash "$SCRIPTS_DIR/03_process_reads.sh" "$DATA_DIR" "$RESULTS_DIR"
 fi
 
 
