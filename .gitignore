@@ -71,3 +71,17 @@ os/
 
 # Session handover notes (working state, not code)
 HANDOVER.md
+
+# ===============================
+# NEXTFLOW
+# ===============================
+work/
+.nextflow/
+.nextflow.log*
+.nextflow_conda_envs/
+# local samplesheets hold machine-specific paths; the example is tracked
+samplesheet*.csv
+!samplesheet.example.csv
+
+# Papers are not kept in this repository
+00_papers/
