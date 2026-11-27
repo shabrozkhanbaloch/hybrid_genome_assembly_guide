@@ -40,6 +40,18 @@ conda create -n 03c_long_read_filtlong -y
 conda activate 03c_long_read_filtlong
 conda install bioconda::filtlong -y
 
+# Canu — ONT error correction / trimming before hybrid assembly.
+# Required to reproduce Tufail et al. 2026 (10.1128/aem.01306-26);
+# the paper's conclusion was that Canu + Unicycler was the best and
+# most consistent combination for Bacteroidota.
+# NOTE: pin the version. An unpinned "conda install canu" resolves to
+# Canu v1.5 (2017) on many channel setups, which does NOT support
+# maxInputCoverage and expects -nanopore-raw instead of -nanopore.
+# 03_process_reads.sh would then fail.
+conda create -n 03d_long_read_canu -c conda-forge -c bioconda "canu=2.2" -y
+conda activate 03d_long_read_canu
+canu -version   # must report 2.2
+
 
 ### Unicycler
 conda create -n 04_unicycler -y

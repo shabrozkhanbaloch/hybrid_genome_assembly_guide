@@ -111,8 +111,30 @@ Script:
 ---
 
 ### 3. Read Processing
-- Short reads: adapter trimming and quality filtering (fastp)
-- Long reads: length and quality filtering (NanoFilt)
+- Short reads: adapter trimming, deduplication, quality filtering
+  — `fastp -q 30 --dedup`
+- Long reads: length and quality filtering
+  — `filtlong --min_length 1000 --keep_percent 90`
+- Long reads: error correction and trimming
+  — `canu maxInputCoverage=100 stopAfter=trimming`
+
+Two long-read files are produced, on purpose:
+
+| File | Produced by | Consumed by |
+|---|---|---|
+| `*_long.fastq.gz` | Filtlong | Plassembler (07), coverage analysis (05a) — they need real FASTQ quality scores |
+| `*_long_corrected.fasta.gz` | Canu | The assembler (04) only |
+
+**Canu needs a genome size estimate.** Set `GENOME_SIZE` to the size of
+the closest reference genome for your species (default `5m`):
+
+```bash
+GENOME_SIZE=6.1m bash run_pipeline.sh <PROJECT_DIR>
+```
+
+NanoPlot runs on the Filtlong output rather than the Canu output,
+because `stopAfter=trimming` emits FASTA and per-base quality is no
+longer available.
 
 Script:
 `03_process_reads.sh`
@@ -120,10 +142,18 @@ Script:
 ---
 
 ### 4. Genome Assembly
-Three assemblies are generated using **Unicycler**:
+Three assemblies are generated using **Unicycler**
+(`--mode normal --min_fasta_length 1000`):
 - Short-read only
 - Long-read only
-- Hybrid (short + long)
+- Hybrid (short + long) — **this is the publication assembly**
+
+The hybrid assembly uses the **Canu-corrected** long reads. If they are
+missing the script warns loudly and falls back to the Filtlong output,
+which is *not* the published method.
+
+Racon polishing is deliberately omitted — see *Relationship to Tufail
+et al. 2026* below.
 
 Script:
 `04_genome_assembly.sh`
@@ -215,13 +245,17 @@ The pipeline stops immediately if any step fails.
 
 ## Key Output Files
 
+All paths are relative to `<PROJECT_DIR>/results/`.
+
 | Analysis | File |
 |--------|------|
-| Hybrid genome | `05_genome_assembly/03_hybrid/assembly.fasta` |
-| Plasmid sequences | `08_plassembler/plassembler_plasmids.fasta` |
-| AMR summary (genome) | `09_abricate/assembly_level/abricate_assembly_summary.tsv` |
-| AMR summary (plasmids) | `09_abricate/plasmid_level/abricate_plasmid_summary.tsv` |
-| Viral/prophage results | `10_genomad/*/summary` |
+| Hybrid genome | `assembly/03_hybrid/assembly.fasta` |
+| Assembly graph (for Bandage) | `assembly/03_hybrid/assembly.gfa` |
+| Corrected long reads | `processed_reads/long_reads/*_long_corrected.fasta.gz` |
+| Plasmid sequences | `plasmids/plassembler_plasmids.fasta` |
+| AMR summary (genome) | `amr/assembly_level/abricate_assembly_summary.tsv` |
+| AMR summary (plasmids) | `amr/plasmid_level/abricate_plasmid_summary.tsv` |
+| Viral/prophage results | `prophage/*/` |
 
 ---
 ## Version Control & Reproducibility
@@ -263,6 +297,59 @@ Typical runtime (bacterial genome):
 
 ---
 
+## Relationship to Tufail et al. 2026
+
+This repository is **not** the official code of any published paper. It
+is an independent implementation whose read-processing and assembly
+parameters follow the method described in:
+
+> Tufail MA, Bethge H, Chibani CM, Ladewig L, Schmitz RA (2026).
+> Hybrid genome assemblies of Bacteroidota isolates uncover mobile
+> genetic elements, antimicrobial resistance genes, and novel
+> antimicrobial peptides. *Appl Environ Microbiol*.
+> https://doi.org/10.1128/aem.01306-26
+
+The authors' own pipeline is at
+<https://github.com/AammarTufail/hybrid_genome_assembly_pipeline>
+(MIT licence). Cite the paper and use their repository if you need the
+exact published workflow.
+
+### Parameters matched to the paper
+
+| Step | Setting |
+|---|---|
+| fastp | `-q 30 --dedup` |
+| Filtlong | `--min_length 1000 --keep_percent 90` |
+| Canu | `maxInputCoverage=100 stopAfter=trimming` |
+| Unicycler | `--mode normal --min_fasta_length 1000` |
+| Racon | **not used** — the paper found it dropped completeness to 60–80% and raised contamination by up to 5% |
+
+### Where this pipeline differs
+
+Deliberate additions, not in the paper:
+
+- **BUSCO** alongside CheckM2 and QUAST
+- **VFDB** in the Abricate database set, which also screens for
+  virulence factors such as the *B. fragilis* toxin `bft`
+- Short-only and long-only assemblies are built every run, so the
+  three-way comparison in the paper's Fig. 2 can be reproduced per isolate
+
+Still missing relative to the paper — add these before claiming full
+reproduction:
+
+- **GTDB-Tk** for taxonomic classification. The paper used it to
+  reclassify isolate 241156E from *B. muris* to *B. caecimuris*; 16S
+  alone was wrong. An environment (`gtdbtk-2.6.1`) is already created by
+  `installation.sh`, but no pipeline step calls it yet.
+- **dbCAN3** (CAZymes / PULs), **TXSScan** (secretion systems),
+  **MUMmer** (plasmid comparison), and the **amPEPpy/Macrel** AMP
+  screen are not implemented here.
+- Canu's `genomeSize` must be set per species via `GENOME_SIZE`. The
+  paper derived it from the closest GTDB-Tk reference genome; this
+  pipeline cannot do that automatically without the GTDB-Tk step.
+
+---
+
 
 ## Software Installation
 
@@ -272,7 +359,8 @@ The pipeline has been tested on Linux systems.
 The following Conda environments are created:
 
 - Short-read QC: FastQC, fastp
-- Long-read QC: NanoPlot, NanoFilt, Filtlong
+- Long-read QC and filtering: NanoPlot, Filtlong
+- Long-read error correction: Canu
 - Assembly: Unicycler
 - Genome quality assessment: CheckM2, QUAST, BUSCO
 - Genome annotation: Prokka, Bakta
@@ -281,6 +369,54 @@ The following Conda environments are created:
 - Prophage and mobile element detection: geNomad
 
 All required reference databases (CheckM2, BUSCO, Bakta, Plassembler, geNomad) are downloaded automatically.
+
+### Pin Canu to 2.2
+
+An unpinned `conda install canu` can resolve to **Canu v1.5 (2017)**,
+which has no `maxInputCoverage` and expects `-nanopore-raw` instead of
+`-nanopore`. `03_process_reads.sh` checks the version and aborts with a
+clear message if it finds Canu < 2.0. Install it as:
+
+```bash
+conda create -n 03d_long_read_canu -c conda-forge -c bioconda canu=2.2 -y
+```
+
+### `conda activate <name>` must resolve
+
+Every script activates its environment **by name**. If conda cannot
+resolve the name, the script fails immediately. Check with:
+
+```bash
+conda activate 04_unicycler && unicycler --version
+```
+
+If that reports `EnvironmentNameNotFound` while `conda info --envs`
+clearly lists the environment, the directory holding it is missing from
+`envs_dirs`. This happens after switching between Miniconda, Miniforge
+and Mambaforge installs. Add the directory to `~/.condarc`:
+
+```yaml
+envs_dirs:
+  - /data/conda/envs
+  - /home/home/miniforge3/envs
+  - /home/home/miniconda3/envs    # whichever prefix holds the envs
+```
+
+The first entry is where **new** environments get created, so existing
+ones may end up spread across several prefixes. That is harmless as
+long as each resolves by name.
+
+### Versions used locally
+
+These differ slightly from the paper; none of the differences affect
+the parameters used here, but record whatever you actually ran.
+
+| Tool | Local | Paper |
+|---|---|---|
+| fastp | 1.0.1 | 0.23.4 |
+| Filtlong | 0.3.1 | 0.2.1 |
+| Canu | 2.2 | 2.2 |
+| Unicycler | 0.5.1 | 0.5.0 |
 
 ---
 # 🚀 Quick Start (5-Minute Setup)

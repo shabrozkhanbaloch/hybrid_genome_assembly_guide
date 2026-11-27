@@ -68,3 +68,6 @@ go/
 os/
 os/
 00_papers/*.pdf
+
+# Session handover notes (working state, not code)
+HANDOVER.md
