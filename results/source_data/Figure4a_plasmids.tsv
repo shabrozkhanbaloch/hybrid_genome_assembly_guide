@@ -1,0 +1,6 @@
+sample	contig	length	mean_depth_short	mean_depth_long	plasmid_copy_number_short	plasmid_copy_number_long	circularity	PLSDB_hit	NUCCORE_ACC	mash_distance	NUCCORE_Description	label
+SRR8893090	1	78085	169.3	30	2.34	1.33	circular	Yes	NZ_CP036547.1	0	Bacteroides fragilis strain DCMSKEJBY0001B plasmid pBFS01_1, complete sequence	SRR8893090 · 1
+SRR8893090	2	8331	1483	176.7	20.48	7.86	circular	Yes	NZ_CP040631.1	0	Bacteroides sp. PHL 2737 plasmid unnamed1, complete sequence	SRR8893090 · 2
+SRR8893090	3	5595	1607	143.2	22.19	6.36	circular	Yes	NZ_CP036549.1	0.0001916	Bacteroides fragilis strain DCMSKEJBY0001B plasmid pBFS01_3, complete sequence	SRR8893090 · 3
+241155E	1	87755	134	24.11	0.83	0.94	not_circular					241155E · 1
+241155E	2	9126	582.8	28.71	3.62	1.12	circular	Yes	CP126065.1	0.005313	Phocaeicola dorei strain 1 plasmid unnamed, complete sequence	241155E · 2

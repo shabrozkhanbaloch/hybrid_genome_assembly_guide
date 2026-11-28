@@ -1,0 +1,8 @@
+# Copy to params.yaml, set the paths for your machine, and run with
+#   nextflow run main.nf --samplesheet samplesheet.csv -params-file params.yaml
+checkm2_db: /path/to/CheckM2_database/uniref100.KO.1.dmnd
+busco_downloads: /path/to/busco_downloads
+busco_lineage: bacteria_odb10
+bakta_db: /path/to/bakta_db/db-light
+plassembler_db: /path/to/plassembler_db
+genomad_db: /path/to/genomad_db

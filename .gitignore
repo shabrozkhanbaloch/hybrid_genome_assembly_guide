@@ -17,12 +17,14 @@
 *.depth*
 
 # ===============================
-# PROJECT OUTPUTS (NO RESULTS IN GIT)
+# PROJECT OUTPUTS
 # ===============================
+# The full pipeline output (reads, alignments, assemblies) stays out of git.
+# results/ is different: it holds only the publication summary - tables,
+# figures and the numbers behind them - and IS tracked.
 PROJECTS/
 data/
-results/
-figures/
+pipeline_output/
 busco_downloads/
 
 # ===============================
@@ -85,3 +87,6 @@ samplesheet*.csv
 
 # Papers are not kept in this repository
 00_papers/
+
+# local database paths; the example is tracked
+params.yaml
