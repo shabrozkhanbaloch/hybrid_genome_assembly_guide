@@ -86,8 +86,8 @@ def draw():
     # ---- 1. input reads, with the read-only quality checks at the sides ----
     box(ax, 34, 66, W, H, "Short reads", "Illumina, paired FASTQ", BLUE)
     box(ax, 64, 66, W, H, "Long reads", "Oxford Nanopore FASTQ", ORANGE)
-    box(ax, 10, 66, W, H, "FastQC + MultiQC", "quality report", GREY)
-    box(ax, 88, 66, W, H, "NanoPlot", "quality report", GREY)
+    box(ax, 10, 66, W, H, "FastQC + MultiQC", "quality of raw reads", GREY)
+    box(ax, 88, 66, W, H, "NanoPlot", "raw and filtered reads", GREY)
     arrow(ax, (34 - W / 2, 66), (10 + W / 2, 66))
     arrow(ax, (64 + W / 2, 66), (88 - W / 2, 66))
 
@@ -103,7 +103,7 @@ def draw():
     # ---- 3. plasmids: built from the processed reads, beside the main line ----
     box(ax, 90, 49.5, 16, H, "Plassembler", "plasmids", GREEN)
     arrow(ax, (78, 49.5), (90 - 8, 49.5))
-    note(ax, 90, 44.6, "trimmed short reads +\nfiltered long reads")
+    note(ax, 90, 55.0, "trimmed short reads +\nfiltered long reads")
 
     # ---- 4. assembly, three ways ----
     stage(ax, 12, 22.5, 78, 34.5, "Assembly with Unicycler")
@@ -116,22 +116,22 @@ def draw():
     arrow(ax, (66, 44 - H / 2), (66, 27 + H / 2), ORANGE)
 
     # ---- 5. what is done with the assemblies ----
-    box(ax, 19, 12, 26, H, "CheckM2 · QUAST · BUSCO", "quality, and read coverage", GREY)
-    box(ax, 47, 12, 20, H, "Prokka · Bakta", "gene annotation", GREY)
+    box(ax, 20, 12, 32, H, "CheckM2 · QUAST · BUSCO · read depth", "quality of all three; depth of short-only and hybrid", GREY)
+    box(ax, 50, 12, 20, H, "Prokka · Bakta", "gene annotation", GREY)
     box(ax, 80, 12, 28, H, "Abricate · geNomad", "resistance genes, prophages", GREY)
-    arrow(ax, (19, 22.5), (19, 12 + H / 2))
-    arrow(ax, (47, 22.5), (47, 12 + H / 2))
+    arrow(ax, (20, 22.5), (20, 12 + H / 2))
+    arrow(ax, (50, 22.5), (50, 12 + H / 2))
     arrow(ax, (72, 22.5), (72, 12 + H / 2))
-    arrow(ax, (90, 49.5 - H / 2 - 4.2), (90, 12 + H / 2))
-    note(ax, 20, 18.6, "all three assemblies", ha="left")
-    note(ax, 48, 18.6, "all three assemblies", ha="left")
+    arrow(ax, (90, 49.5 - H / 2), (90, 12 + H / 2))
+    note(ax, 21, 18.6, "all three assemblies", ha="left")
+    note(ax, 51, 18.6, "all three assemblies", ha="left")
     note(ax, 71, 18.6, "hybrid assembly", ha="right")
     note(ax, 91, 18.6, "plasmids", ha="left")
 
     # ---- 6. results ----
     box(ax, 50, 2.9, 60, 4.6, "Tables, figures and report", "", GREY)
-    arrow(ax, (19, 12 - H / 2), (26, 2.9 + 2.3))
-    arrow(ax, (47, 12 - H / 2), (49, 2.9 + 2.3))
+    arrow(ax, (20, 12 - H / 2), (26, 2.9 + 2.3))
+    arrow(ax, (50, 12 - H / 2), (50, 2.9 + 2.3))
     arrow(ax, (80, 12 - H / 2), (74, 2.9 + 2.3))
     return fig
 
