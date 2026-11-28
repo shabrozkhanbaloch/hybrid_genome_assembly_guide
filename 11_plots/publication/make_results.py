@@ -291,6 +291,11 @@ def table_plasmids(samples, root):
         if not len(summary):
             continue
         summary = summary[summary["contig"].astype(str) != "chromosome"].copy()
+        # Keep circular sequences only. Plassembler also returns linear,
+        # low-copy sequences with no PLSDB match; these come and go between
+        # repeat runs of the same data, so they are not counted as plasmids.
+        if "circularity" in summary.columns:
+            summary = summary[summary["circularity"].astype(str) == "circular"].copy()
         keep = ["contig", "length", "mean_depth_short", "mean_depth_long",
                 "plasmid_copy_number_short", "plasmid_copy_number_long", "circularity",
                 "PLSDB_hit", "NUCCORE_ACC", "mash_distance", "NUCCORE_Description"]
@@ -526,7 +531,7 @@ def figure4(plasmids, amr, mobile, samples, dest):
     """Plasmids, resistance genes, prophages."""
     fig, axes = plt.subplots(1, 3, figsize=(FULL_WIDTH, 70 * MM), gridspec_kw={"width_ratios": [1.15, 1.25, 0.9]})
 
-    # a: plasmids found by Plassembler - length, with copy number written on the bar
+    # a: circular plasmids found by Plassembler - length, with copy number written on the bar
     ax = axes[0]
     src_a = plasmids.copy()
     if len(src_a):
@@ -535,9 +540,7 @@ def figure4(plasmids, amr, mobile, samples, dest):
         src_a = src_a.sort_values(["order", "length"], ascending=[True, False]).drop(columns="order").reset_index(drop=True)
     write_table(src_a, dest, "source_data", "Figure4a_plasmids.tsv")
     if len(src_a):
-        circular = src_a["circularity"].astype(str).eq("circular")
-        bars = ax.barh(np.arange(len(src_a)), src_a["length"] / 1e3,
-                       color=[ORANGE if c else GREY for c in circular])
+        ax.barh(np.arange(len(src_a)), src_a["length"] / 1e3, color=ORANGE)
         for i, (_, p) in enumerate(src_a.iterrows()):
             copy = p.get("plasmid_copy_number_short")
             text = f"{p['length'] / 1e3:,.1f} kb"
@@ -548,13 +551,11 @@ def figure4(plasmids, amr, mobile, samples, dest):
         ax.invert_yaxis()
         ax.set_xscale("log")
         ax.set_xlim(1, src_a["length"].max() / 1e3 * 25)
-        ax.legend(handles=[Patch(color=ORANGE, label="Circular"), Patch(color=GREY, label="Not circular")],
-                  loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, handlelength=1)
     else:
         ax.text(0.5, 0.5, "No plasmids found", transform=ax.transAxes, ha="center", va="center")
         ax.set_yticks([])
     ax.set_xlabel("Plasmid length (kb)")
-    ax.set_title("Plasmids (Plassembler)", loc="left")
+    ax.set_title("Circular plasmids (Plassembler)", loc="left")
     panel_letter(ax, "a")
 
     # b: resistance genes - which gene in which sample, and where it sits

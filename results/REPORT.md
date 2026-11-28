@@ -184,10 +184,12 @@ Full numbers: `tables/hybrid_assembly_contigs.tsv`.
 
 **What it shows.** The mobile and clinically relevant parts of each genome.
 
-- **a** Plasmids rebuilt by Plassembler, a tool that assembles plasmids
-  separately from the chromosome. Bar length is plasmid size (logarithmic);
-  the text gives the size and the copy number estimated from short reads.
-  Orange bars are circular, grey bars are not.
+- **a** Circular plasmids rebuilt by Plassembler, a tool that assembles
+  plasmids separately from the chromosome. Bar length is plasmid size
+  (logarithmic); the text gives the size and the copy number estimated from
+  short reads. Only circular sequences are shown and listed in
+  `tables/plasmids.tsv`; linear sequences returned by Plassembler are left
+  out because they are not repeatable (see "Can the results be reproduced?").
 - **b** Antimicrobial resistance genes found by Abricate with the NCBI
   database. The number in each circle is the number of copies in the hybrid
   assembly. Blue means the gene is only on the chromosome; orange means it
@@ -203,9 +205,10 @@ Full numbers: `tables/hybrid_assembly_contigs.tsv`.
   so two independent methods agree, and all three match known *Bacteroides*
   plasmids in the PLSDB database. The 78.1 kb and 5.6 kb plasmids match
   pBFS01_1 and pBFS01_3 of the published genome of this same strain. 241155E has one circular plasmid of
-  9.1 kb. Its second Plassembler sequence (87.8 kb, grey) is not circular,
-  has a copy number of 0.8, has no PLSDB match and is not called a plasmid
-  by geNomad; it is more likely a piece of chromosome than a real plasmid.
+  9.1 kb. Plassembler also returned a second sequence for 241155E (87.8 kb)
+  that is not circular, has a copy number of 0.8, has no PLSDB match and is
+  not called a plasmid by geNomad; it is more likely a piece of chromosome
+  than a real plasmid and is not shown.
 - **Resistance genes.** SRR8893090 carries *cfiA28* (carbapenems),
   *erm(F)* (macrolides and clindamycin), two copies of *tet(Q)*
   (tetracycline) and *nimE* (metronidazole). Only *nimE* is on a plasmid,
@@ -248,6 +251,44 @@ Plassembler with `--no_chromosome`. On this sample that flag put the whole
 genome, chromosome included, into the plasmid file (11 sequences). The
 Nextflow version leaves the flag out, and Plassembler then returns only the
 three plasmids. The step also became faster (22 → 6 minutes).
+
+## Can the results be reproduced?
+
+The whole analysis was repeated from nothing: the four read sets were
+downloaded again from the SRA, the repository was cloned fresh, every conda
+environment was built again, and the pipeline was run without `-resume`
+(68 tasks, none failed). The new output was then compared with the files in
+this folder.
+
+| Compared | Result |
+|---|---|
+| All six assemblies (`assembly.fasta`, both samples, three modes) | Byte-identical |
+| Filtered and Canu-corrected long reads | Byte-identical |
+| Trimmed short reads | Same reads, written in a different order |
+| Tables: reads, assemblies, hybrid contigs | Identical |
+| Resistance genes and mobile elements in the hybrid assembly | Identical |
+| Figures 1 and 2 | Byte-identical |
+| Read-depth histogram (Figure 3b, d) | 7 of 320 bins differ, by at most 0.02% of positions |
+| Plassembler output for SRR8893090 (Figure 4a) | Same three circular plasmids, plus one extra linear sequence |
+
+Two things are not exactly repeatable, and both are understood:
+
+- **Read order.** fastp writes the same reads in a different order on each
+  run because it works in parallel. The assemblies are not affected, but
+  the read mapper places a few hundred reads differently, which moves the
+  depth histogram very slightly. Mean depth per contig is unchanged to four
+  significant figures.
+- **Linear sequences from Plassembler.** In the repeat run Plassembler
+  returned the same three circular plasmids for SRR8893090 (same lengths,
+  same database matches, copy numbers within 0.06) and, in addition, a
+  19,980 bp linear sequence with a copy number of 0.7 and no database match.
+  Sequences of this kind (linear, about one copy or less, no PLSDB match)
+  come and go between runs and are not counted as plasmids. The 87.8 kb
+  linear sequence that Plassembler returned for 241155E is of the same
+  kind. For this reason Figure 4a and `tables/plasmids.tsv` list circular
+  sequences only; the circular plasmids are the reproducible result.
+  Plassembler numbers its sequences per run, so the contig number of a
+  plasmid can differ between runs while the plasmid itself is the same.
 
 ## What is not in this repository
 
