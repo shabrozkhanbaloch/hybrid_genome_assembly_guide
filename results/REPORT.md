@@ -19,10 +19,15 @@ folder (see [How to regenerate](#how-to-regenerate)).
 
 ## Samples
 
-| Sample | Short reads | Long reads | Genome size given to Canu | Source |
-|---|---|---|---|---|
-| SRR8893090 | Illumina, paired | Oxford Nanopore | 5.4 Mb | Public *Bacteroides* isolate, SRA run SRR8893090. Not from Tufail et al. 2026. |
-| 241155E | Illumina, paired (SRR38187868) | Oxford Nanopore (SRR38187858) | 4.4 Mb | Isolate 241155E from the Tufail et al. 2026 data set, BioProject PRJNA1455430 |
+| Sample | Organism | Short reads | Long reads | Genome size given to Canu | BioSample | BioProject |
+|---|---|---|---|---|---|---|
+| SRR8893090 | *Bacteroides fragilis* DCMSKEJBY0001B | SRR8893090 (Illumina MiSeq, paired) | SRR8893087 (Oxford Nanopore MinION) | 5.4 Mb | SAMN02730069 | PRJNA244942 |
+| 241155E | *Bacteroides muris* 241155E (mouse caecum) | SRR38187868 (Illumina, paired) | SRR38187858 (Oxford Nanopore) | 4.4 Mb | SAMN57365447 | PRJNA1455430 |
+
+The first sample is public data submitted by Odense University Hospital and
+is not part of Tufail et al. 2026. The second is one isolate from the data
+set of that paper. Organism names are those recorded in the SRA and in the
+paper; this pipeline does not classify species itself.
 
 Both samples went through the same steps with the same settings, which follow
 the Methods of Tufail et al. 2026 (*Applied and Environmental Microbiology*,
@@ -54,8 +59,8 @@ reads makes the typical read longer.
 
 **What it shows here.**
 
-- fastp kept about 89% of the short-read bases in both samples (471 → 421 Mb
-  and 823 → 722 Mb).
+- fastp kept 89% and 88% of the short-read bases (471 → 421 Mb and
+  823 → 722 Mb).
 - SRR8893090 began with 34,258 long reads, but many were short: Filtlong
   dropped 45% of the reads and only 10% of the bases. 241155E had fewer but
   longer reads (15,963 reads, N50 22.0 kb against 12.1 kb).
@@ -82,7 +87,9 @@ from short reads only, from long reads only, and from both together
 - **b** Assembly N50 in Mb. Higher is better; it approaches the chromosome
   size when the chromosome is in one piece.
 - **c** CheckM2 completeness: the percentage of expected genes that were
-  found. Higher is better.
+  found. Higher is better. CheckM2 has two prediction models; the general
+  model is shown for every assembly so the bars are comparable (see the
+  note under the table).
 - **d** CheckM2 contamination: the percentage of genes found in extra
   copies that should not be there. Lower is better.
 - **e** BUSCO: 124 genes that nearly all bacteria carry in a single copy,
@@ -116,6 +123,15 @@ point of this figure.
   contig (N50 5.23 Mb and 4.33 Mb) and accuracy matches the short-read
   assembly (completeness 99.4% and 99.1%, contamination below 0.5%).
 
+**Note on CheckM2 completeness.** CheckM2 was run with `--allmodels`, which
+reports a "general" and a "specific" estimate. This report uses the general
+model throughout, as the bash version of the pipeline does. For the
+short-only and hybrid assemblies CheckM2 itself would select the specific
+model, which gives 100.0% (SRR8893090) and 99.99% (241155E) instead of
+99.1–99.5%. For the long-only assemblies it selects the general model
+(specific: 55.1% and 92.6%). The conclusion is the same with either model.
+Both values and the selected model are in `tables/assemblies.tsv`.
+
 Full numbers, including Bakta gene counts: `tables/assemblies.tsv`.
 
 ---
@@ -146,9 +162,10 @@ peak far to the right comes from multi-copy plasmids.
   short-read depth. Three circular contigs lie above the line: contig 2
   (78,085 bp, about 2.4 copies per chromosome), contig 5 (8,331 bp, about
   20 copies) and contig 6 (5,595 bp, about 22 copies). The other six
-  contigs are linear, lie on the chromosome line and add up to about 91 kb;
+  contigs are linear, lie close to the chromosome line (50–88×) and add up
+  to about 91 kb;
   they are most likely pieces of the chromosome that Unicycler could not
-  place. Median depth is about 72× (short) and 30× (long).
+  place. Median depth is 72× (short reads) and 31× (long reads).
 - **241155E (c, d).** Contig 1 (4,330,798 bp) is the chromosome at 161×.
   Contig 4 (9,126 bp) is circular, at about 3.5 copies, and called a
   plasmid. Contigs 2 and 3 (57.9 kb and 53.7 kb) are linear and at
@@ -184,7 +201,8 @@ Full numbers: `tables/hybrid_assembly_contigs.tsv`.
 - **Plasmids.** SRR8893090 carries three circular plasmids (78.1 kb, 8.3 kb
   and 5.6 kb). They are the same three circular contigs seen in Figure 3a,
   so two independent methods agree, and all three match known *Bacteroides*
-  plasmids in the PLSDB database. 241155E has one circular plasmid of
+  plasmids in the PLSDB database. The 78.1 kb and 5.6 kb plasmids match
+  pBFS01_1 and pBFS01_3 of the published genome of this same strain. 241155E has one circular plasmid of
   9.1 kb. Its second Plassembler sequence (87.8 kb, grey) is not circular,
   has a copy number of 0.8, has no PLSDB match and is not called a plasmid
   by geNomad; it is more likely a piece of chromosome than a real plasmid.
@@ -192,9 +210,10 @@ Full numbers: `tables/hybrid_assembly_contigs.tsv`.
   *erm(F)* (macrolides and clindamycin), two copies of *tet(Q)*
   (tetracycline) and *nimE* (metronidazole). Only *nimE* is on a plasmid,
   the 8.3 kb one at about 20 copies per cell; the others are chromosomal.
-  241155E carries a single chromosomal *cblA* (cephalosporins). The CARD
-  and ResFinder databases report the same genes; no hits passed the
-  default thresholds in VFDB.
+  241155E carries a single chromosomal *cblA* (cephalosporins). CARD
+  reports the same genes. ResFinder reports the same genes for SRR8893090
+  but names the *cfiA* allele *cfiA13*, and has no hit for *cblA*. VFDB
+  (virulence factors) returned no hits in either sample.
 - **Prophages.** geNomad found three prophages in the SRR8893090
   chromosome (19–43 kb) plus one short virus-like contig, and four
   prophages in the 241155E chromosome (6–58 kb). All are tailed phages
@@ -260,4 +279,6 @@ python 11_plots/publication/make_results.py \
     --dest results --samples SRR8893090 241155E
 ```
 
-Software versions are pinned in the `conda` line of each file in `modules/`.
+Software versions are pinned in the `conda` line of each file in `modules/`;
+the complete package list of every environment is in `envs/`, and the
+database versions are listed in the README.

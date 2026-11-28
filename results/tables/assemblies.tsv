@@ -1,7 +1,7 @@
-sample	assembly	contigs	total_length_bp	largest_contig_bp	n50_bp	circular_contigs	gc_percent	checkm2_completeness	checkm2_contamination	busco_complete_single	busco_complete_duplicated	busco_fragmented	busco_missing	busco_markers	bakta_cds	bakta_rrna	bakta_trna	bakta_hypothetical
-SRR8893090	Short-only	59	5331940	809330	282509	4	43.47	99.49	0.45	96	2.4	1.6	0	124	4515	1	61	715
-SRR8893090	Long-only	11	5250793	1874536	1517690	0	43.54	44.32	2.17	21	0	52.4	26.6	124	12263	18	71	11897
-SRR8893090	Hybrid	10	5417023	5233529	5233529	3	43.46	99.36	0.45	96	2.4	1.6	0	124	4545	18	73	711
-241155E	Short-only	68	4360549	665054	166793	1	45.76	99.13	0.32	96	2.4	1.6	0	124	3832	3	57	865
-241155E	Long-only	2	4471716	4462604	4462604	0	45.69	88.48	4.43	77.4	1.6	16.1	4.9	124	4978	15	65	2695
-241155E	Hybrid	4	4451575	4330798	4330798	1	45.71	99.12	0.31	96	2.4	1.6	0	124	3885	15	65	872
+sample	assembly	contigs	total_length_bp	largest_contig_bp	n50_bp	circular_contigs	gc_percent	checkm2_completeness	checkm2_contamination	checkm2_completeness_specific_model	checkm2_model_selected	busco_complete_single	busco_complete_duplicated	busco_fragmented	busco_missing	busco_markers	bakta_cds	bakta_rrna	bakta_trna	bakta_hypothetical
+SRR8893090	Short-only	59	5331940	809330	282509	4	43.47	99.49	0.45	100	Neural Network (Specific Model)	96	2.4	1.6	0	124	4515	1	61	715
+SRR8893090	Long-only	11	5250793	1874536	1517690	0	43.54	44.32	2.17	55.14	Gradient Boost (General Model)	21	0	52.4	26.6	124	12263	18	71	11897
+SRR8893090	Hybrid	10	5417023	5233529	5233529	3	43.46	99.36	0.45	100	Neural Network (Specific Model)	96	2.4	1.6	0	124	4545	18	73	711
+241155E	Short-only	68	4360549	665054	166793	1	45.76	99.13	0.32	99.99	Neural Network (Specific Model)	96	2.4	1.6	0	124	3832	3	57	865
+241155E	Long-only	2	4471716	4462604	4462604	0	45.69	88.48	4.43	92.64	Gradient Boost (General Model)	77.4	1.6	16.1	4.9	124	4978	15	65	2695
+241155E	Hybrid	4	4451575	4330798	4330798	1	45.71	99.12	0.31	99.99	Neural Network (Specific Model)	96	2.4	1.6	0	124	3885	15	65	872

@@ -81,8 +81,10 @@ def save(fig, dest, name):
     """Save a figure as PDF (vector) and PNG (600 dpi)."""
     out = dest / "figures"
     out.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out / f"{name}.pdf")
-    fig.savefig(out / f"{name}.png", dpi=600)
+    # no creation date / software stamp in the files, so that the same data always
+    # gives byte-identical figures (a re-run then shows no change in Git)
+    fig.savefig(out / f"{name}.pdf", metadata={"CreationDate": None, "ModDate": None})
+    fig.savefig(out / f"{name}.png", dpi=600, metadata={"Software": None})
     plt.close(fig)
     print(f"  wrote figures/{name}.pdf and .png")
 
@@ -220,6 +222,12 @@ def table_assemblies(samples, root):
                 "gc_percent": float(quast["GC (%)"]),
                 "checkm2_completeness": float(checkm["Completeness_General"]),
                 "checkm2_contamination": float(checkm["Contamination"]),
+                # CheckM2 runs with --allmodels and reports two completeness estimates.
+                # The figures use the general model for all assemblies so that they are
+                # comparable; the specific-model value and the model CheckM2 itself
+                # would pick are kept in the table for transparency.
+                "checkm2_completeness_specific_model": float(checkm["Completeness_Specific"]),
+                "checkm2_model_selected": str(checkm["Completeness_Model_Used"]),
                 "busco_complete_single": busco["Single copy percentage"],
                 "busco_complete_duplicated": busco["Multi copy percentage"],
                 "busco_fragmented": busco["Fragmented percentage"],
@@ -407,7 +415,7 @@ def figure2(assemblies, dest):
     axes[5].axis("off")
     simple = [("a", "contigs", "Contigs", 1, "{:,.0f}", True),
               ("b", "n50_bp", "N50 (Mb)", 1e6, "{:.2f}", False),
-              ("c", "checkm2_completeness", "Completeness (%)", 1, "{:.1f}", False),
+              ("c", "checkm2_completeness", "Completeness (%)\nCheckM2 general model", 1, "{:.1f}", False),
               ("d", "checkm2_contamination", "Contamination (%)", 1, "{:.2f}", False)]
     for ax, (letter, column, ylabel, scale, fmt, log) in zip(axes, simple):
         for i, (label, color) in enumerate(zip(labels, colors)):
