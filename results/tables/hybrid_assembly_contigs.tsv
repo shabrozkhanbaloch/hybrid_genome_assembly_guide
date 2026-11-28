@@ -1,0 +1,15 @@
+sample	contig	length_bp	circular	unicycler_depth_x	mean_depth_short	mean_depth_long	genomad_plasmid	genomad_viruses_or_proviruses
+SRR8893090	1	5233529	False	1	72.46	30.31	False	3
+SRR8893090	2	78085	True	2.36	169.3	37.52	True	0
+SRR8893090	3	70643	False	1.06	76.82	28.77	False	0
+SRR8893090	4	10571	False	1.1	79.45	26.79	False	0
+SRR8893090	5	8331	True	20.39	1483	235.6	True	0
+SRR8893090	6	5595	True	22.05	1607	190.3	True	0
+SRR8893090	7	4892	False	1.24	88.01	21.57	False	0
+SRR8893090	8	2428	False	0.69	50.42	22.04	False	1
+SRR8893090	9	1707	False	1.03	57.73	0.3937	False	0
+SRR8893090	10	1242	False	1.05	62.86	0	False	0
+241155E	1	4330798	False	1	161	28.77	False	4
+241155E	2	57909	False	1.02	163.2	22.44	False	0
+241155E	3	53742	False	1.03	164.8	29.61	False	0
+241155E	4	9126	True	3.52	583	29.62	True	0

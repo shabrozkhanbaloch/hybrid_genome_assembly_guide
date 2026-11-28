@@ -65,6 +65,10 @@ done
 ########################################
 # Run Plassembler
 ########################################
+# --no_chromosome is NOT used. That option tells Plassembler the reads hold
+# no chromosome, and it then writes the whole genome into the plasmid file.
+# Without it the plasmid file holds plasmids only. A sample with no plasmids
+# gives an empty plasmid FASTA; steps 8 and 9 then skip their plasmid-level part.
 conda activate 06_plassembler
 
 plassembler run \
@@ -74,7 +78,6 @@ plassembler run \
   --database "$DB" \
   --min_length 1000 \
   --min_quality 9 \
-  --no_chromosome \
   --outdir "$OUT" \
   --threads 14 \
   --force
@@ -85,5 +88,5 @@ plassembler run \
 echo "✅ Plassembler plasmid reconstruction complete."
 echo "Results saved in: $OUT"
 echo "Key outputs:"
-echo "  - $OUT/final_plasmids/"
-echo "  - $OUT/plasmid_report.tsv"
+echo "  - $OUT/plassembler_plasmids.fasta   (empty if no plasmids were found)"
+echo "  - $OUT/plassembler_summary.tsv"

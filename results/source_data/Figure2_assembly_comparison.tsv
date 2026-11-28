@@ -1,0 +1,7 @@
+sample	assembly	contigs	n50_bp	largest_contig_bp	total_length_bp	checkm2_completeness	checkm2_contamination	busco_complete_single	busco_complete_duplicated	busco_fragmented	busco_missing
+SRR8893090	Short-only	59	282509	809330	5331940	99.49	0.45	96	2.4	1.6	0
+SRR8893090	Long-only	11	1517690	1874536	5250793	44.32	2.17	21	0	52.4	26.6
+SRR8893090	Hybrid	10	5233529	5233529	5417023	99.36	0.45	96	2.4	1.6	0
+241155E	Short-only	68	166793	665054	4360549	99.13	0.32	96	2.4	1.6	0
+241155E	Long-only	2	4462604	4462604	4471716	88.48	4.43	77.4	1.6	16.1	4.9
+241155E	Hybrid	4	4330798	4330798	4451575	99.12	0.31	96	2.4	1.6	0

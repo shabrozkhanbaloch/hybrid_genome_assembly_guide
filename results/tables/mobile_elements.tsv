@@ -1,0 +1,17 @@
+sample	searched	call	sequence	length_bp	topology	genes	score	hallmark_genes	taxonomy	conjugation_genes	amr_genes
+SRR8893090	hybrid assembly	virus	1|provirus_1888610_1931727	43118	Provirus	59	0.8869	5	Viruses;Duplodnaviria;Heunggongvirae;Uroviricota;Caudoviricetes;;		
+SRR8893090	hybrid assembly	virus	1|provirus_1723661_1743159	19499	Provirus	17	0.8718	4	Viruses;Duplodnaviria;Heunggongvirae;Uroviricota;Caudoviricetes;;		
+SRR8893090	hybrid assembly	virus	1|provirus_896155_922834	26680	Provirus	27	0.8378	0	Viruses;Duplodnaviria;Heunggongvirae;Uroviricota;Caudoviricetes;;		
+SRR8893090	hybrid assembly	virus	8	2428	No terminal repeats	2	0.7171	1	Viruses;Duplodnaviria;Heunggongvirae;Uroviricota;Caudoviricetes;;		
+SRR8893090	hybrid assembly	plasmid	6	5595	No terminal repeats	9	0.9952	0			
+SRR8893090	hybrid assembly	plasmid	5	8331	No terminal repeats	12	0.9936	1		MOBB	NF000261
+SRR8893090	hybrid assembly	plasmid	2	78085	No terminal repeats	72	0.9854	3		MOBB	
+SRR8893090	plasmids	plasmid	3	5595	No terminal repeats	9	0.9954	0			
+SRR8893090	plasmids	plasmid	2	8331	No terminal repeats	12	0.9936	1		MOBB	NF000261
+SRR8893090	plasmids	plasmid	1	78085	No terminal repeats	72	0.9854	3		MOBB	
+241155E	hybrid assembly	virus	1|provirus_1101035_1107108	6074	Provirus	10	0.9813	5	Viruses;Duplodnaviria;Heunggongvirae;Uroviricota;Caudoviricetes;;		
+241155E	hybrid assembly	virus	1|provirus_3710159_3767473	57315	Provirus	81	0.978	7	Viruses;Duplodnaviria;Heunggongvirae;Uroviricota;Caudoviricetes;;		
+241155E	hybrid assembly	virus	1|provirus_1800503_1836703	36201	Provirus	38	0.9687	3	Viruses;Duplodnaviria;Heunggongvirae;Uroviricota;Caudoviricetes;;		
+241155E	hybrid assembly	virus	1|provirus_1939145_1997380	58236	Provirus	50	0.9063	3	Viruses;Duplodnaviria;Heunggongvirae;Uroviricota;Caudoviricetes;;		
+241155E	hybrid assembly	plasmid	4	9126	No terminal repeats	10	0.9951	1		MOBB	
+241155E	plasmids	plasmid	2	9126	No terminal repeats	11	0.995	1		MOBB	

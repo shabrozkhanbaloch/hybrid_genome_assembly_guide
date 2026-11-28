@@ -1,0 +1,3 @@
+sample	short_reads_raw	short_bases_raw	short_q30_rate_raw	short_reads_trimmed	short_bases_trimmed	short_q30_rate_trimmed	short_duplication_rate	long_reads_raw	long_bases_raw	long_n50_raw	long_reads_filtered	long_bases_filtered	long_n50_filtered	long_reads_corrected	long_bases_corrected	long_n50_corrected
+SRR8893090	3176576	471033935	0.9229	2844566	421343864	0.9538	0.007218	34258	203871786	12134	18888	183486252	13950	16887	157252106	13960
+241155E	3279098	823053598	0.8605	2879026	722331944	0.8812	0.04114	15963	146312372	21971	12446	131682208	22747	8895	122871565	23845
