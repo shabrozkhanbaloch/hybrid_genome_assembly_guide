@@ -22,7 +22,7 @@ folder (see [How to regenerate](#how-to-regenerate)).
 | Sample | Organism | Short reads | Long reads | Genome size given to Canu | BioSample | BioProject |
 |---|---|---|---|---|---|---|
 | SRR8893090 | *Bacteroides fragilis* DCMSKEJBY0001B | SRR8893090 (Illumina MiSeq, paired) | SRR8893087 (Oxford Nanopore MinION) | 5.4 Mb | SAMN02730069 | PRJNA244942 |
-| 241155E | *Bacteroides muris* 241155E (mouse caecum) | SRR38187868 (Illumina, paired) | SRR38187858 (Oxford Nanopore) | 4.4 Mb | SAMN57365447 | PRJNA1455430 |
+| 241155E | *Bacteroides muris* 241155E (mouse caecum) | SRR38187868 (Illumina NovaSeq 6000, paired) | SRR38187858 (Oxford Nanopore GridION) | 4.4 Mb | SAMN57365447 | PRJNA1455430 |
 
 The first sample is public data submitted by Odense University Hospital and
 is not part of Tufail et al. 2026. The second is one isolate from the data
@@ -244,13 +244,16 @@ results are identical.
 | CheckM2 | Completeness and contamination | Identical |
 | QUAST | All report columns | Identical |
 | BUSCO | Summary line | Identical |
-| Plassembler | Plasmid file | **Different on purpose**, see below |
+| Plassembler | Plasmid file | **Different**, see below |
 
-**The one intended difference.** The bash script `07_plassembler.sh` runs
-Plassembler with `--no_chromosome`. On this sample that flag put the whole
-genome, chromosome included, into the plasmid file (11 sequences). The
-Nextflow version leaves the flag out, and Plassembler then returns only the
-three plasmids. The step also became faster (22 → 6 minutes).
+**The one difference.** When this comparison was made, the bash script
+`07_plassembler.sh` ran Plassembler with `--no_chromosome`. On this sample
+that flag put the whole genome, chromosome included, into the plasmid file
+(11 sequences). The Nextflow version leaves the flag out, and Plassembler
+then returns only the three plasmids. The step also became faster (22 → 6
+minutes). The flag has since been removed from the bash script as well, so
+both versions now run the same Plassembler command; the bash script was not
+run again after that change.
 
 ## Can the results be reproduced?
 

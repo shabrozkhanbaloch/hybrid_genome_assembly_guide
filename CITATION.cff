@@ -1,0 +1,21 @@
+# This file tells GitHub how to cite this project.
+# GitHub reads it and shows a "Cite this repository" button on the repo page.
+cff-version: 1.2.0
+message: "If you use or adapt this pipeline, please cite it as below, and cite the tools it runs (see the readme)."
+type: software
+title: "Hybrid Genome Assembly and Analysis Pipeline: Illumina + Oxford Nanopore sequencing, in bash and Nextflow"
+authors:
+  - family-names: "Baloch"
+    given-names: "Shabroz Khan"
+    orcid: "https://orcid.org/0009-0005-4812-4840"
+version: "1.0.0"
+date-released: "2026-11-28"
+license: MIT
+repository-code: "https://github.com/shabrozkhanbaloch/hybrid_genome_assembly_guide"
+keywords:
+  - "hybrid genome assembly"
+  - "bacterial genomics"
+  - "Illumina"
+  - "Oxford Nanopore"
+  - "Nextflow"
+  - "Unicycler"

@@ -26,11 +26,16 @@ OUT="$RESULTS/prophage"
 [[ -f "$ASM" ]] || { echo "❌ Assembly FASTA not found: $ASM"; exit 1; }
 [[ -d "$DB" ]]  || { echo "❌ geNomad DB not found: $DB"; exit 1; }
 
-PLASM_FILES=("$PLASM_DIR"/*.fasta)
+# Plassembler writes an EMPTY plasmid FASTA when the sample has no plasmids.
+# That is a valid result, not an error, so only non-empty files are used and
+# the plasmid-level part is skipped when there are none.
+PLASM_FILES=()
+for f in "$PLASM_DIR"/*.fasta; do
+  if [[ -s "$f" ]]; then PLASM_FILES+=("$f"); fi
+done
 
 if [[ ${#PLASM_FILES[@]} -lt 1 ]]; then
-  echo "❌ No plasmid FASTA found in $PLASM_DIR"
-  exit 1
+  echo "ℹ️  No plasmids in $PLASM_DIR — plasmid-level geNomad will be skipped"
 fi
 
 ############################
@@ -63,6 +68,13 @@ for fasta in "${PLASM_FILES[@]}"; do
     "$DB" \
     --threads 14
 done
+
+rm -f "$OUT/plasmid_level/no_plasmids.txt"
+if [[ ${#PLASM_FILES[@]} -lt 1 ]]; then
+  # marker file: tells run_pipeline.sh this step is finished
+  echo "Plassembler found no plasmids, so there was nothing to search." \
+    > "$OUT/plasmid_level/no_plasmids.txt"
+fi
 
 echo "✅ geNomad completed successfully."
 echo "Results:"

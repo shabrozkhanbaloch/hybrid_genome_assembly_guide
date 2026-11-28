@@ -12,14 +12,15 @@
 // Used next by : ABRICATE and GENOMAD (plasmid level)
 // Bash version : 07_plassembler.sh
 //
-// DIFFERENCE FROM THE BASH VERSION: 07_plassembler.sh passes --no_chromosome.
-// That option tells Plassembler the reads hold no chromosome, so it writes
-// the whole genome - chromosome included - into the plasmid file. It is left
-// out here, so the plasmid file holds plasmids only, and the "plasmid_level"
-// results of ABRICATE and GENOMAD really are about plasmids.
+// NOTE ON --no_chromosome: that option tells Plassembler the reads hold no
+// chromosome, so it writes the whole genome - chromosome included - into the
+// plasmid file. It is not used (here or in 07_plassembler.sh), so the plasmid
+// file holds plasmids only, and the "plasmid_level" results of ABRICATE and
+// GENOMAD really are about plasmids.
 //
-// A sample without plasmids gives no plasmid FASTA. That output is therefore
-// marked "optional", so the pipeline carries on instead of failing.
+// A sample without plasmids gives an empty plasmid FASTA. main.nf drops empty
+// files before ABRICATE and GENOMAD; the output is also marked "optional", so
+// the pipeline carries on if the file is missing altogether.
 
 process PLASSEMBLER {
     tag "${sample}"

@@ -54,23 +54,11 @@ figures are explained in plain English in
 
 ## What the pipeline does
 
-```mermaid
-flowchart LR
-    SR[Short reads] --> QC1[FastQC + MultiQC]
-    LR[Long reads] --> QC2[NanoPlot]
-    SR --> FASTP[fastp]
-    LR --> FILT[Filtlong] --> CANU[Canu correction]
-    FASTP --> UNI[Unicycler<br/>short / long / hybrid]
-    CANU --> UNI
-    UNI --> QUAL[CheckM2 + QUAST + BUSCO<br/>read coverage]
-    UNI --> ANN[Prokka + Bakta]
-    FASTP --> PLAS[Plassembler]
-    FILT --> PLAS
-    UNI --> SCREEN[Abricate + geNomad]
-    PLAS --> SCREEN
-    QUAL --> FIG[Figures]
-    SCREEN --> FIG
-```
+![Workflow: reads, read processing, three Unicycler assemblies, quality checks, annotation, plasmids, resistance genes and prophages](results/figures/Workflow.png)
+
+Blue is the short-read path, orange the long-read path, green the final
+products (hybrid assembly and plasmids). The diagram is drawn by
+`11_plots/publication/make_workflow_figure.py`.
 
 | # | Step | Tools and settings | Bash script | Nextflow module |
 |---|---|---|---|---|
@@ -100,12 +88,13 @@ long-only assemblies are built for comparison.
 | Good for | learning each step, one isolate | several isolates, repeatable runs |
 
 On the same sample the two give identical processed reads, identical
-assemblies and identical CheckM2, QUAST and BUSCO results. There is one
-intended difference:
+assemblies and identical CheckM2, QUAST and BUSCO results.
 
-- **Plassembler runs without `--no_chromosome` in Nextflow.** With that flag
-  the bash step wrote the whole genome, chromosome included, to the plasmid
-  file on the test sample. Without it Plassembler returns only the plasmids.
+Both run Plassembler without `--no_chromosome`. The bash script used that
+flag until version 1.0.0; with it, Plassembler wrote the whole genome,
+chromosome included, to the plasmid file on the test sample. Without it
+Plassembler returns only the plasmids. A sample with no plasmids then has an
+empty plasmid file, and steps 8 and 9 skip their plasmid-level part.
 
 ---
 
@@ -285,7 +274,7 @@ isolates:
 | Sample | Organism | Short reads | Long reads | BioSample | BioProject |
 |---|---|---|---|---|---|
 | SRR8893090 | *Bacteroides fragilis* DCMSKEJBY0001B | SRR8893090 (Illumina MiSeq) | SRR8893087 (MinION) | SAMN02730069 | PRJNA244942 |
-| 241155E | *Bacteroides muris* 241155E | SRR38187868 (Illumina) | SRR38187858 (Nanopore) | SAMN57365447 | PRJNA1455430 |
+| 241155E | *Bacteroides muris* 241155E | SRR38187868 (Illumina NovaSeq 6000) | SRR38187858 (GridION) | SAMN57365447 | PRJNA1455430 |
 
 The first sample is public data from Odense University Hospital and is not
 part of Tufail et al. 2026; the second is one isolate from that paper's data
@@ -315,6 +304,9 @@ Needs Python with matplotlib, pandas, numpy, seaborn, scipy and biopython
 python 11_plots/publication/make_results.py \
     --pipeline-outdir /path/to/pipeline_output --dest results \
     --samples SAMPLE_1 SAMPLE_2
+
+# the workflow diagram (needs no pipeline output)
+python 11_plots/publication/make_workflow_figure.py --dest results
 ```
 
 ---
@@ -546,11 +538,11 @@ Founder & Lead Instructor, Codanics
 
 ## Software citations
 
-If you use this pipeline or its components, please cite the following tools appropriately:
+If you use this pipeline or its components, please cite the tools it runs:
 
 - **Nextflow**  
   Di Tommaso P et al. (2017). *Nextflow enables reproducible computational workflows*.  
-  Nature Biotechnology 35: 316–319.
+  Nature Biotechnology 35(4): 316–319. https://doi.org/10.1038/nbt.3820
 
 - **FastQC**  
   Andrews S.  
@@ -558,15 +550,15 @@ If you use this pipeline or its components, please cite the following tools appr
 
 - **MultiQC**  
   Ewels P et al. (2016). *MultiQC: summarize analysis results for multiple tools and samples in a single report*.  
-  Bioinformatics 32(19): 3047–3048.
+  Bioinformatics 32(19): 3047–3048. https://doi.org/10.1093/bioinformatics/btw354
 
 - **NanoPlot**  
   De Coster W et al. (2018). *NanoPack: visualizing and processing long-read sequencing data*.  
-  Bioinformatics 34(15): 2666–2669.
+  Bioinformatics 34(15): 2666–2669. https://doi.org/10.1093/bioinformatics/bty149
 
 - **fastp**  
   Chen S et al. (2018). *fastp: an ultra-fast all-in-one FASTQ preprocessor*.  
-  Bioinformatics 34(17): i884–i890.
+  Bioinformatics 34(17): i884–i890. https://doi.org/10.1093/bioinformatics/bty560
 
 - **Filtlong**  
   Wick RR.  
@@ -574,51 +566,51 @@ If you use this pipeline or its components, please cite the following tools appr
 
 - **Canu**  
   Koren S et al. (2017). *Canu: scalable and accurate long-read assembly via adaptive k-mer weighting and repeat separation*.  
-  Genome Research 27: 722–736.
+  Genome Research 27(5): 722–736. https://doi.org/10.1101/gr.215087.116
 
 - **Unicycler**  
   Wick RR et al. (2017). *Unicycler: Resolving bacterial genome assemblies from short and long sequencing reads*.  
-  PLOS Computational Biology 13(6): e1005595.
+  PLOS Computational Biology 13(6): e1005595. https://doi.org/10.1371/journal.pcbi.1005595
 
 - **minimap2**  
   Li H. (2018). *Minimap2: pairwise alignment for nucleotide sequences*.  
-  Bioinformatics 34(18): 3094–3100.
+  Bioinformatics 34(18): 3094–3100. https://doi.org/10.1093/bioinformatics/bty191
 
 - **SAMtools**  
   Danecek P et al. (2021). *Twelve years of SAMtools and BCFtools*.  
-  GigaScience 10(2): giab008.
+  GigaScience 10(2): giab008. https://doi.org/10.1093/gigascience/giab008
 
 - **Plassembler**  
-  Bouras G et al. (2023). *Plassembler: A hybrid assembly pipeline for accurate plasmid reconstruction*.  
-  Microbial Genomics.
+  Bouras G et al. (2023). *Plassembler: an automated bacterial plasmid assembly tool*.  
+  Bioinformatics 39(7): btad409. https://doi.org/10.1093/bioinformatics/btad409
 
 - **CheckM2**  
-  Chklovski A et al. (2023). *CheckM2: a rapid, scalable and accurate tool for assessing microbial genome quality*.  
-  Nature Methods.
+  Chklovski A et al. (2023). *CheckM2: a rapid, scalable and accurate tool for assessing microbial genome quality using machine learning*.  
+  Nature Methods 20(8): 1203–1212. https://doi.org/10.1038/s41592-023-01940-w
 
 - **QUAST**  
   Gurevich A et al. (2013). *QUAST: quality assessment tool for genome assemblies*.  
-  Bioinformatics 29(8): 1072–1075.
+  Bioinformatics 29(8): 1072–1075. https://doi.org/10.1093/bioinformatics/btt086
 
 - **BUSCO**  
-  Manni M et al. (2021). *BUSCO Update: from single-copy orthologs to gene markers*.  
-  Molecular Biology and Evolution.
+  Manni M et al. (2021). *BUSCO Update: Novel and Streamlined Workflows along with Broader and Deeper Phylogenetic Coverage for Scoring of Eukaryotic, Prokaryotic, and Viral Genomes*.  
+  Molecular Biology and Evolution 38(10): 4647–4654. https://doi.org/10.1093/molbev/msab199
 
 - **Prokka**  
   Seemann T. (2014). *Prokka: rapid prokaryotic genome annotation*.  
-  Bioinformatics 30(14): 2068–2069.
+  Bioinformatics 30(14): 2068–2069. https://doi.org/10.1093/bioinformatics/btu153
 
 - **Bakta**  
-  Schwengers O et al. (2021). *Bakta: rapid and standardized annotation of bacterial genomes*.  
-  Nucleic Acids Research.
+  Schwengers O et al. (2021). *Bakta: rapid and standardized annotation of bacterial genomes via alignment-free sequence identification*.  
+  Microbial Genomics 7(11): 000685. https://doi.org/10.1099/mgen.0.000685
 
 - **Abricate**  
   Seemann T.  
   https://github.com/tseemann/abricate
 
 - **geNomad**  
-  Camargo AP et al. (2023). *geNomad: identification of mobile genetic elements*.  
-  Nature Biotechnology.
+  Camargo AP et al. (2024). *Identification of mobile genetic elements with geNomad*.  
+  Nature Biotechnology 42(8): 1303–1312. https://doi.org/10.1038/s41587-023-01953-y
 
 ---
 
@@ -626,8 +618,12 @@ If you use this pipeline or its components, please cite the following tools appr
 
 If you use or adapt this pipeline, please cite it as:
 
-> Hybrid Genome Assembly and Analysis Pipeline  
-> Illumina + Oxford Nanopore sequencing  
+> Baloch SK (2026). Hybrid Genome Assembly and Analysis Pipeline:
+> Illumina + Oxford Nanopore sequencing, in bash and Nextflow. Version 1.0.0.  
+> https://github.com/shabrozkhanbaloch/hybrid_genome_assembly_guide  
 > Developed with training support from Codanics.
+
+The same information is in [CITATION.cff](CITATION.cff), which GitHub shows
+as "Cite this repository".
 
 Licence: MIT (see [LICENSE](LICENSE)).

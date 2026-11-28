@@ -117,7 +117,9 @@ fi
 # =====================================================
 # [7] Plasmid reconstruction (Plassembler)
 # =====================================================
-if [[ -f "$RESULTS_DIR/plasmids/plasmid_report.tsv" ]]; then
+# Plassembler writes plassembler_summary.tsv on every finished run, also when
+# it finds no plasmids.
+if [[ -f "$RESULTS_DIR/plasmids/plassembler_summary.tsv" ]]; then
   echo "[7/10] Plasmids already reconstructed — skipping"
 else
   echo "[7/10] Plasmid reconstruction..."
@@ -128,8 +130,11 @@ fi
 # =====================================================
 # [8] AMR detection (Abricate)
 # =====================================================
+# Plasmid level is finished when its summary exists, or when step 8 noted
+# that the sample has no plasmids.
 if [[ -f "$RESULTS_DIR/amr/assembly_level/abricate_assembly_summary.tsv" ]] && \
-   [[ -f "$RESULTS_DIR/amr/plasmid_level/abricate_plasmid_summary.tsv" ]]; then
+   { [[ -f "$RESULTS_DIR/amr/plasmid_level/abricate_plasmid_summary.tsv" ]] || \
+     [[ -f "$RESULTS_DIR/amr/plasmid_level/no_plasmids.txt" ]]; }; then
   echo "[8/10] AMR analysis already done — skipping"
 else
   echo "[8/10] AMR detection..."
@@ -141,7 +146,8 @@ fi
 # [9] Prophage / virus detection (geNomad)
 # =====================================================
 if [[ -f "$RESULTS_DIR/prophage/assembly_level/assembly_summary/assembly_virus_summary.tsv" ]] && \
-   compgen -G "$RESULTS_DIR/prophage/plasmid_level/*/plasmid_summary/*_virus_summary.tsv" > /dev/null; then
+   { compgen -G "$RESULTS_DIR/prophage/plasmid_level/*/*_summary/*_virus_summary.tsv" > /dev/null || \
+     [[ -f "$RESULTS_DIR/prophage/plasmid_level/no_plasmids.txt" ]]; }; then
   echo "[9/10] geNomad already done — skipping"
 else
   echo "[9/10] Prophage & virus detection..."
